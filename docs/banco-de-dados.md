@@ -39,6 +39,7 @@ erDiagram
         int cd_produto PK
         varchar nm_produto
         enum fg_finalidade "venda | procedimento"
+        tinyint fg_esteriliza "1 passa por esterilização, 0 não"
         varchar ds_lote
         decimal vl_compra
         decimal vl_produto
@@ -55,7 +56,7 @@ erDiagram
         int cd_usuario FK
         enum fg_tipo "entrada | saida"
         int qtd_movimentada
-        decimal vl_total "valor da venda (só saída Venda)"
+        decimal vl_total "valor da venda ou da compra"
         varchar ds_motivo
         datetime dt_movimentacao
     }
@@ -123,6 +124,7 @@ Tabelas no **singular** e em minúsculas.
 | `fg_status` em `admin`, `categoria`, `cliente`, `produto` e `esterilizacao` | `1` ativo, `0` inativo |
 | `agenda.fg_status` | `agendado`, `concluido`, `cancelado` |
 | `produto.fg_finalidade` | `venda` (vendido à cliente) ou `procedimento` (usado nos atendimentos) |
+| `produto.fg_esteriliza` | `1` = passa por esterilização (joias), `0` = não passa (soluções, higiene). Só produto de venda com `1` e estoque entra num ciclo |
 | `movimentacao.fg_tipo` | `entrada` ou `saida` |
 | `esterilizacao.fg_indicador_quimico` e `fg_indicador_biologico` | `pendente`, `aprovado`, `reprovado` |
 

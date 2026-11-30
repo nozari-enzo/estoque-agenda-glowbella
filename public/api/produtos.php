@@ -56,7 +56,7 @@ switch (metodo()) {
 
         // Campos que não vierem no JSON mantêm o valor atual (dá para enviar só o que mudou)
         $editaveis = array_intersect_key($atual, array_flip([
-            'nm_produto', 'fg_finalidade', 'ds_lote', 'vl_compra', 'vl_produto',
+            'nm_produto', 'fg_finalidade', 'fg_esteriliza', 'ds_lote', 'vl_compra', 'vl_produto',
             'qtd_estoque_minimo', 'dt_validade', 'cd_categoria', 'fg_status',
         ]));
         [$dados, $erros] = validar_produto($pdo, array_merge($editaveis, ler_json()), false);

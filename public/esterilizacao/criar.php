@@ -1,9 +1,11 @@
 <?php
 require __DIR__ . '/../../app/bootstrap/init.php';
 require __DIR__ . '/../../app/repositories/produtos/produtos.php';
+require __DIR__ . '/../../app/services/esterilizacao.php';
 
 $ciclo = [];   // cadastro: formulário com valores sugeridos
-$produtos = listar_produtos($pdo);
+// Só produtos de venda, que passam por esterilização e com estoque, podem entrar num ciclo
+$produtos = array_values(array_filter(listar_produtos($pdo, ['fg_finalidade' => 'venda']), 'produto_pode_ir_no_ciclo'));
 
 $titulo = 'Registrar ciclo';
 $menu = 'esterilizacao';

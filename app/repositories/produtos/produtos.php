@@ -9,7 +9,7 @@
 
 /** Colunas devolvidas pela API, com o nome da categoria e o alerta de estoque baixo. */
 const PRODUTO_COLUNAS = '
-    p.cd_produto, p.nm_produto, p.fg_finalidade, p.ds_lote,
+    p.cd_produto, p.nm_produto, p.fg_finalidade, p.fg_esteriliza, p.ds_lote,
     p.vl_compra, p.vl_produto, p.qtd_produto, p.qtd_estoque_minimo,
     p.dt_validade, p.cd_categoria, c.nm_categoria, p.fg_status,
     (p.qtd_produto < p.qtd_estoque_minimo) AS estoque_baixo
@@ -93,13 +93,14 @@ function criar_produto(PDO $pdo, array $dados, ?int $cdUsuario): int
     try {
         $stmt = $pdo->prepare(
             'INSERT INTO produto
-                (nm_produto, fg_finalidade, ds_lote, vl_compra, vl_produto,
+                (nm_produto, fg_finalidade, fg_esteriliza, ds_lote, vl_compra, vl_produto,
                  qtd_produto, qtd_estoque_minimo, dt_validade, cd_categoria)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
             $dados['nm_produto'],
             $dados['fg_finalidade'],
+            $dados['fg_esteriliza'],
             $dados['ds_lote'],
             $dados['vl_compra'],
             $dados['vl_produto'],
@@ -131,13 +132,14 @@ function atualizar_produto(PDO $pdo, int $cdProduto, array $dados): bool
 {
     $stmt = $pdo->prepare(
         'UPDATE produto SET
-            nm_produto = ?, fg_finalidade = ?, ds_lote = ?, vl_compra = ?, vl_produto = ?,
+            nm_produto = ?, fg_finalidade = ?, fg_esteriliza = ?, ds_lote = ?, vl_compra = ?, vl_produto = ?,
             qtd_estoque_minimo = ?, dt_validade = ?, cd_categoria = ?, fg_status = ?
          WHERE cd_produto = ?'
     );
     $stmt->execute([
         $dados['nm_produto'],
         $dados['fg_finalidade'],
+        $dados['fg_esteriliza'],
         $dados['ds_lote'],
         $dados['vl_compra'],
         $dados['vl_produto'],
@@ -183,6 +185,8 @@ function validar_produto(PDO $pdo, array $entrada, bool $criando): array
     $dados = [
         'nm_produto'         => validar_texto($entrada, 'nm_produto', 120, true, $erros, 'o nome do produto'),
         'fg_finalidade'      => validar_opcao($entrada, 'fg_finalidade', ['venda', 'procedimento'], 'venda', $erros, 'a finalidade'),
+        // Passa por esterilização? (1 = sim, 0 = não). Padrão: sim
+        'fg_esteriliza'      => (int) validar_opcao($entrada, 'fg_esteriliza', ['0', '1'], '1', $erros, 'se o produto passa por esterilização'),
         'ds_lote'            => validar_texto($entrada, 'ds_lote', 50, false, $erros, 'o lote'),
         'vl_compra'          => validar_valor($entrada, 'vl_compra', false, $erros, 'o valor de compra') ?? '0.00',
         'vl_produto'         => validar_valor($entrada, 'vl_produto', true, $erros, 'o valor de venda'),
@@ -220,6 +224,7 @@ function formatar_produto(array $produto): array
     $produto['vl_compra']          = (float) $produto['vl_compra'];
     $produto['vl_produto']         = (float) $produto['vl_produto'];
     $produto['fg_status']          = (int) $produto['fg_status'];
+    $produto['fg_esteriliza']      = (int) $produto['fg_esteriliza'];
     $produto['estoque_baixo']      = (bool) $produto['estoque_baixo'];
 
     return $produto;

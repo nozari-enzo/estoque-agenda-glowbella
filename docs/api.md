@@ -122,6 +122,7 @@ A regra de login fica em `app/services/auth.php` (`fazer_login()`, `usuario_loga
 | `vl_produto` | Sim | Valor ≥ 0 |
 | `cd_categoria` | Sim | Categoria existente e ativa |
 | `fg_finalidade` | Não (padrão `venda`) | `venda` ou `procedimento` |
+| `fg_esteriliza` | Não (padrão `1`) | Passa por esterilização: `1` (sim) ou `0` (não). Só produto de venda com `1` e estoque entra no ciclo |
 | `ds_lote` | Não | Até 50 caracteres |
 | `vl_compra` | Não (padrão `0`) | Valor ≥ 0 |
 | `qtd_estoque_minimo` | Não (padrão `0`) | Inteiro ≥ 0 |
@@ -135,6 +136,7 @@ A regra de login fica em `app/services/auth.php` (`fazer_login()`, `usuario_loga
   "cd_produto": 3,
   "nm_produto": "Ear cuff trançado",
   "fg_finalidade": "venda",
+  "fg_esteriliza": 1,
   "ds_lote": "L2026-02",
   "vl_compra": 10,
   "vl_produto": 29.9,
