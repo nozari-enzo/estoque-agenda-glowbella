@@ -62,7 +62,7 @@ $itensDoCiclo = $ciclo['produtos'] ?? [['cd_produto' => null, 'qtd_produto' => 1
     <div class="ciclo-formulario-grupo">
         <div class="mb-3">
             <h2 class="h6 fw-semibold mb-1">Produtos esterilizados <span class="text-danger">*</span></h2>
-            <p class="small text-muted mb-0">Itens que passaram por este ciclo e a quantidade de cada um. Aparecem só produtos de venda com estoque.</p>
+            <p class="small text-muted mb-0">Itens que passaram por este ciclo e a quantidade de cada um. Aparecem só produtos de venda que passam por esterilização e têm estoque.</p>
         </div>
 
         <div id="itens-ciclo" class="d-flex flex-column gap-2">

@@ -240,7 +240,11 @@ Uma linha por atualização (a mais nova embaixo).
 
 | Data | Versão da `main` | Última migration | Banco | Quem |
 |---|---|---|---|---|
-| ~19/11/2026 | PR #46 (login, todas as telas) | 009 | Teste (com `seed`) | Pedro |
+| 19/11/2026 | PR #46 (login, todas as telas) | 009 | Teste (com `seed`) | Pedro |
 | | | | | |
 
-**Próxima atualização (pendente):** quando a `dev` atual for para a `main`, entram a busca de produto no Estoque (PR #47) e as vendas de balcão no Financeiro (PR #48), com a migration **010**. Comando do pacote: `--depois-de 009`.
+**Atualizações pendentes:**
+- **`main` de 25/11/2026 (PR #51):** busca de produto no Estoque, vendas de balcão no Financeiro e este guia. Leva a migration **010**.
+- **Próxima sprint (PR #52):** valor da compra na entrada, ciclo só com produtos de venda que passam por esterilização e o campo **"Passa por esterilização"** no produto. Leva a migration **011**. Depois de aplicar, **desmarque** esse campo nos produtos de higiene (soluções etc.).
+
+O `gerar_atualizacao.php --depois-de NNN` junta todas as que faltarem: se a hospedagem ainda estiver na 009, ele leva a 010 e a 011 juntas.

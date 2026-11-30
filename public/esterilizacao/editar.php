@@ -12,7 +12,7 @@ if (!$ciclo || $ciclo['fg_status'] !== 1) {
     redirecionar('esterilizacao/');
 }
 
-// Só produtos de venda com estoque, mais os que já estão neste ciclo (para não sumirem da edição)
+// Só produtos de venda que esterilizam e com estoque, mais os que já estão neste ciclo (para não sumirem da edição)
 $noCiclo = array_column($ciclo['produtos'], 'cd_produto');
 $produtos = array_values(array_filter(
     listar_produtos($pdo),

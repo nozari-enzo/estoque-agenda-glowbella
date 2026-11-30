@@ -8,12 +8,15 @@
 const INDICADORES = ['pendente', 'aprovado', 'reprovado'];
 
 /**
- * Produto que pode ser escolhido num ciclo novo: de venda e com estoque.
+ * Produto que pode ser escolhido num ciclo novo: de venda, que passa por esterilização
+ * (campo "Passa por esterilização" do cadastro) e com estoque.
  * Usada pelas telas (lista do formulário) e pela validação da API.
  */
 function produto_pode_ir_no_ciclo(array $produto): bool
 {
-    return $produto['fg_finalidade'] === 'venda' && (int) $produto['qtd_produto'] > 0;
+    return $produto['fg_finalidade'] === 'venda'
+        && (int) $produto['fg_esteriliza'] === 1
+        && (int) $produto['qtd_produto'] > 0;
 }
 
 /**
@@ -88,7 +91,7 @@ function validar_produtos_do_ciclo(PDO $pdo, mixed $lista, array &$erros, ?int $
 
     // Todos precisam existir e estar ativos
     $marcadores = implode(',', array_fill(0, count($produtos), '?'));
-    $stmt = $pdo->prepare("SELECT cd_produto, nm_produto, fg_finalidade, qtd_produto FROM produto WHERE fg_status = 1 AND cd_produto IN ($marcadores)");
+    $stmt = $pdo->prepare("SELECT cd_produto, nm_produto, fg_finalidade, fg_esteriliza, qtd_produto FROM produto WHERE fg_status = 1 AND cd_produto IN ($marcadores)");
     $stmt->execute(array_keys($produtos));
     $encontrados = array_column($stmt->fetchAll(), null, 'cd_produto');
     $faltando = array_diff(array_keys($produtos), array_map('intval', array_keys($encontrados)));
@@ -110,9 +113,14 @@ function validar_produtos_do_ciclo(PDO $pdo, mixed $lista, array &$erros, ?int $
         if (in_array((int) $cdProduto, $jaNoCiclo, true) || produto_pode_ir_no_ciclo($produto)) {
             continue;
         }
-        $erros['produtos'] = $produto['fg_finalidade'] !== 'venda'
-            ? "\"{$produto['nm_produto']}\" não é um produto de venda: só produtos de venda entram no ciclo."
-            : "\"{$produto['nm_produto']}\" está sem estoque e não pode entrar no ciclo.";
+        $erros['produtos'] = match (true) {
+            $produto['fg_finalidade'] !== 'venda'
+                => "\"{$produto['nm_produto']}\" não é um produto de venda: só produtos de venda entram no ciclo.",
+            (int) $produto['fg_esteriliza'] !== 1
+                => "\"{$produto['nm_produto']}\" está marcado como \"não passa por esterilização\" no cadastro do produto.",
+            default
+                => "\"{$produto['nm_produto']}\" está sem estoque e não pode entrar no ciclo.",
+        };
         return [];
     }
 

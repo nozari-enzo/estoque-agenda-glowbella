@@ -9,6 +9,7 @@
  */
 $editando = isset($produto['cd_produto']);
 $finalidade = $produto['fg_finalidade'] ?? 'venda';
+$esteriliza = (int) ($produto['fg_esteriliza'] ?? 1) === 1;
 $valor = fn ($campo) => isset($produto[$campo]) ? number_format((float) $produto[$campo], 2, '.', '') : '';
 ?>
 <form id="form-produto" novalidate
@@ -57,6 +58,15 @@ $valor = fn ($campo) => isset($produto[$campo]) ? number_format((float) $produto
                         </div>
                     </div>
                 </fieldset>
+            </div>
+            <div class="col-12">
+                <!-- O hidden manda 0 quando o switch está desligado (checkbox desmarcado não é enviado) -->
+                <input type="hidden" name="fg_esteriliza" value="0">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="fg_esteriliza" name="fg_esteriliza" value="1"<?= $esteriliza ? ' checked' : '' ?>>
+                    <label class="form-check-label" for="fg_esteriliza">Passa por esterilização</label>
+                </div>
+                <div class="form-text">Ligado: o item aparece no Registro de ciclo (se for de venda e tiver estoque). Desligue para soluções e itens de higiene.</div>
             </div>
         </div>
     </section>

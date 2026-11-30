@@ -23,6 +23,9 @@ INSERT INTO produto (cd_produto, nm_produto, fg_finalidade, ds_lote, vl_compra, 
 (7, 'Piercing argola segmentada', 'procedimento', 'A-1120',   16.00,  45.00, 10,  4, CURDATE() + INTERVAL 2 YEAR,  2),
 (8, 'Solução de limpeza 30ml',    'venda',        'S-0450',    9.00,  24.90, 30, 10, CURDATE() + INTERVAL 20 DAY,  3);
 
+-- Item de higiene: vendido à cliente, mas não vai para a esterilização
+UPDATE produto SET fg_esteriliza = 0 WHERE cd_produto = 8;
+
 -- Entradas iniciais que explicam as quantidades acima
 INSERT INTO movimentacao (cd_produto, cd_usuario, fg_tipo, qtd_movimentada, ds_motivo) VALUES
 (1, 1, 'entrada', 15, 'Estoque inicial'),
