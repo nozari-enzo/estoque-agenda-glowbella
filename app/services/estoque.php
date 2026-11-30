@@ -40,9 +40,12 @@ function validar_movimentacao(PDO $pdo, array $entrada): array
         $erros['ds_motivo'] = 'Compra do fornecedor é uma entrada de estoque.';
     }
 
-    // Só a venda tem valor (vai para o Financeiro); nas outras, vl_total é ignorado
+    // Venda e compra têm valor (vão para o Financeiro); nas outras, vl_total é ignorado.
+    // Venda: obrigatório. Compra: opcional (sem valor, o Financeiro estima pelo preço de compra do produto).
     if ($dados['fg_tipo'] === 'saida' && $dados['ds_motivo'] === MOTIVO_VENDA) {
         $dados['vl_total'] = validar_valor($entrada, 'vl_total', true, $erros, 'o valor da venda');
+    } elseif ($dados['fg_tipo'] === 'entrada' && $dados['ds_motivo'] === MOTIVO_COMPRA) {
+        $dados['vl_total'] = validar_valor($entrada, 'vl_total', false, $erros, 'o valor da compra');
     }
 
     if ($dados['cd_produto'] !== null && !isset($erros['cd_produto'])) {

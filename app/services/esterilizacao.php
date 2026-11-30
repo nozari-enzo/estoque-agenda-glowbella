@@ -8,10 +8,20 @@
 const INDICADORES = ['pendente', 'aprovado', 'reprovado'];
 
 /**
+ * Produto que pode ser escolhido num ciclo novo: de venda e com estoque.
+ * Usada pelas telas (lista do formulário) e pela validação da API.
+ */
+function produto_pode_ir_no_ciclo(array $produto): bool
+{
+    return $produto['fg_finalidade'] === 'venda' && (int) $produto['qtd_produto'] > 0;
+}
+
+/**
  * Valida um ciclo. Devolve [dados_limpos, erros].
  * $exigirProdutos: no POST a lista é obrigatória; no PUT só é validada se vier.
+ * $cdEsterilizacao: na edição, o ciclo editado (os produtos que já estão nele continuam valendo).
  */
-function validar_esterilizacao(PDO $pdo, array $entrada, bool $exigirProdutos): array
+function validar_esterilizacao(PDO $pdo, array $entrada, bool $exigirProdutos, ?int $cdEsterilizacao = null): array
 {
     $erros = [];
 
@@ -34,7 +44,7 @@ function validar_esterilizacao(PDO $pdo, array $entrada, bool $exigirProdutos): 
     }
 
     if (array_key_exists('produtos', $entrada) || $exigirProdutos) {
-        $dados['produtos'] = validar_produtos_do_ciclo($pdo, $entrada['produtos'] ?? null, $erros);
+        $dados['produtos'] = validar_produtos_do_ciclo($pdo, $entrada['produtos'] ?? null, $erros, $cdEsterilizacao);
     }
 
     return [$dados, $erros];
@@ -43,8 +53,10 @@ function validar_esterilizacao(PDO $pdo, array $entrada, bool $exigirProdutos): 
 /**
  * Valida a lista de produtos: [{ "cd_produto": 5, "qtd_produto": 2 }, ...]
  * qtd_produto é opcional (padrão 1). Devolve a lista limpa.
+ * Só entram produtos de venda com estoque (produto_pode_ir_no_ciclo). Na edição, os produtos
+ * que já estavam no ciclo continuam aceitos, mesmo que o estoque tenha zerado depois.
  */
-function validar_produtos_do_ciclo(PDO $pdo, mixed $lista, array &$erros): array
+function validar_produtos_do_ciclo(PDO $pdo, mixed $lista, array &$erros, ?int $cdEsterilizacao = null): array
 {
     if (!is_array($lista) || $lista === []) {
         $erros['produtos'] = 'Informe pelo menos um produto do ciclo.';
@@ -76,13 +88,31 @@ function validar_produtos_do_ciclo(PDO $pdo, mixed $lista, array &$erros): array
 
     // Todos precisam existir e estar ativos
     $marcadores = implode(',', array_fill(0, count($produtos), '?'));
-    $stmt = $pdo->prepare("SELECT cd_produto FROM produto WHERE fg_status = 1 AND cd_produto IN ($marcadores)");
+    $stmt = $pdo->prepare("SELECT cd_produto, nm_produto, fg_finalidade, qtd_produto FROM produto WHERE fg_status = 1 AND cd_produto IN ($marcadores)");
     $stmt->execute(array_keys($produtos));
-    $encontrados = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
-    $faltando = array_diff(array_keys($produtos), $encontrados);
+    $encontrados = array_column($stmt->fetchAll(), null, 'cd_produto');
+    $faltando = array_diff(array_keys($produtos), array_map('intval', array_keys($encontrados)));
 
     if ($faltando) {
         $erros['produtos'] = 'Produto(s) não encontrado(s) ou inativo(s): ' . implode(', ', $faltando) . '.';
+        return [];
+    }
+
+    // Só produto de venda com estoque (menos os que já estavam no ciclo editado)
+    $jaNoCiclo = [];
+    if ($cdEsterilizacao !== null) {
+        $stmt = $pdo->prepare('SELECT cd_produto FROM esterilizacao_produto WHERE cd_esterilizacao = ?');
+        $stmt->execute([$cdEsterilizacao]);
+        $jaNoCiclo = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    foreach ($encontrados as $cdProduto => $produto) {
+        if (in_array((int) $cdProduto, $jaNoCiclo, true) || produto_pode_ir_no_ciclo($produto)) {
+            continue;
+        }
+        $erros['produtos'] = $produto['fg_finalidade'] !== 'venda'
+            ? "\"{$produto['nm_produto']}\" não é um produto de venda: só produtos de venda entram no ciclo."
+            : "\"{$produto['nm_produto']}\" está sem estoque e não pode entrar no ciclo.";
         return [];
     }
 

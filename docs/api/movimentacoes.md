@@ -27,7 +27,7 @@ Não existe `PUT` nem `DELETE` (resposta `405`): o histórico não é alterado. 
 | `fg_tipo` | Sim | `entrada` ou `saida` |
 | `qtd_movimentada` | Sim | Inteiro a partir de 1 |
 | `ds_motivo` | Sim | Até 150 caracteres. Use um motivo da lista (abaixo) ou escreva outro |
-| `vl_total` | Só na venda | Valor total da venda (≥ 0). Obrigatório quando `fg_tipo` = `saida` e `ds_motivo` = `Venda`; ignorado nas outras |
+| `vl_total` | Na venda | Valor total (≥ 0). **Obrigatório** na saída `Venda`; **opcional** na entrada `Compra fornecedor` (valor pago); ignorado nas outras |
 
 **Motivos da lista** (constante `MOTIVOS_MOVIMENTACAO` em `app/services/estoque.php`):
 
@@ -38,7 +38,7 @@ Não existe `PUT` nem `DELETE` (resposta `405`): o histórico não é alterado. 
 
 Dois motivos contam no **Financeiro**, por isso são gravados sempre com o texto exato (`"venda"` ou `"VENDA "` viram `"Venda"`):
 - **`Venda`** (só saída): o `vl_total` entra como receita de vendas de balcão.
-- **`Compra fornecedor`** (só entrada): quantidade × preço de compra do produto entra como gasto.
+- **`Compra fornecedor`** (só entrada): o `vl_total` entra como gasto. Sem `vl_total`, o gasto é estimado por quantidade × preço de compra do produto.
 
 Venda como entrada, ou compra como saída, é recusada com `422`.
 

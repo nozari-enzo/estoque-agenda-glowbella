@@ -52,7 +52,7 @@ switch (metodo()) {
             'nm_metodo', 'dt_esterilizacao', 'dt_validade_esterilizacao',
             'fg_indicador_quimico', 'fg_indicador_biologico', 'fg_status',
         ]);
-        [$dados, $erros] = validar_esterilizacao($pdo, $entrada, false);
+        [$dados, $erros] = validar_esterilizacao($pdo, $entrada, false, $id);
 
         if ($erros) {
             responder_erro('Confira os campos do ciclo.', 422, $erros);

@@ -135,6 +135,7 @@ require __DIR__ . '/../../app/views/partials/header.php';
                         'nome' => $produto['nm_produto'],
                         'qtd'  => $produto['qtd_produto'],
                         'preco' => (float) $produto['vl_produto'],
+                        'custo' => $produto['vl_compra'] === null ? null : (float) $produto['vl_compra'],
                     ], $produtos), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
                 </div>
                 <div class="col-12 col-sm-6 col-lg-3">
@@ -166,13 +167,16 @@ require __DIR__ . '/../../app/views/partials/header.php';
                     <label class="form-label" for="ds_motivo_outro">Qual motivo? <span class="text-danger">*</span></label>
                     <input class="form-control" id="ds_motivo_outro" name="ds_motivo_outro" maxlength="150" placeholder="Ex.: Brinde para cliente">
                 </div>
-                <div class="col-12 col-md-6 d-none" id="campo-valor-venda">
-                    <label class="form-label" for="vl_total">Valor da venda <span class="text-danger">*</span></label>
+                <!-- Valor da movimentação: na saída "Venda" (obrigatório) e na entrada "Compra fornecedor" (opcional) -->
+                <div class="col-12 col-md-6 d-none" id="campo-valor">
+                    <label class="form-label" for="vl_total">
+                        <span data-rotulo-valor>Valor da venda</span> <span class="text-danger" data-obrigatorio-valor>*</span>
+                    </label>
                     <div class="input-group has-validation">
                         <span class="input-group-text">R$</span>
                         <input class="form-control" type="number" id="vl_total" name="vl_total" min="0" step="0.01" placeholder="0,00">
                     </div>
-                    <div class="form-text">Quantidade × preço de venda do produto. Mude se deu desconto. Entra no Financeiro.</div>
+                    <div class="form-text" data-ajuda-valor></div>
                 </div>
             </div>
             <div class="d-flex justify-content-end mt-3">

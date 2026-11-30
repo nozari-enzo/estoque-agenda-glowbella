@@ -28,7 +28,7 @@ Regras gerais (login, CSRF, códigos de resposta): [`docs/api.md`](../api.md).
 | `dt_validade_esterilizacao` | Sim | `AAAA-MM-DD`, não pode ser antes da data da esterilização |
 | `fg_indicador_quimico` | Não (padrão `pendente`) | `pendente`, `aprovado` ou `reprovado` |
 | `fg_indicador_biologico` | Não (padrão `pendente`) | `pendente`, `aprovado` ou `reprovado` |
-| `produtos` | Sim no `POST`; no `PUT`, só se quiser trocar a lista | `[{ "cd_produto": 5, "qtd_produto": 2 }, ...]`. `qtd_produto` é opcional (padrão 1). Produtos ativos, sem repetir |
+| `produtos` | Sim no `POST`; no `PUT`, só se quiser trocar a lista | `[{ "cd_produto": 5, "qtd_produto": 2 }, ...]`. `qtd_produto` é opcional (padrão 1). Produtos ativos, **de venda e com estoque**, sem repetir |
 | `fg_status` | Não | `0` ou `1` (só no `PUT`) |
 
 **Situação do ciclo (`situacao`)**, calculada automaticamente:
@@ -44,6 +44,7 @@ Regras gerais (login, CSRF, códigos de resposta): [`docs/api.md`](../api.md).
 - O ciclo e a lista de produtos são gravados **juntos** (mesma transação).
 - No `PUT`, se vier `produtos`, a lista do ciclo é **substituída** pela nova; se não vier, os produtos continuam os mesmos.
 - A esterilização **não altera o estoque**: ela só registra quais produtos passaram pelo ciclo.
+- **Só produtos de venda com estoque** entram num ciclo (`produto_pode_ir_no_ciclo()` em `app/services/esterilizacao.php`). Produto de procedimento ou com estoque 0 é recusado com `422`. Na edição (`PUT`), os produtos que **já estavam** no ciclo continuam aceitos, mesmo que o estoque tenha zerado depois.
 - O prazo de validade e os critérios de aprovação ainda precisam ser confirmados com a cliente; a API só garante que a validade não seja antes da data do ciclo.
 
 **Exemplos:**
