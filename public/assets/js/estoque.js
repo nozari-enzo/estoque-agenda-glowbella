@@ -158,15 +158,17 @@ if (formMovimentacao) {
         }
     });
 
-    // ---------- Motivo e valor da venda ----------
+    // ---------- Motivo e valor ----------
     // Cada tipo tem a sua lista de motivos (vem do PHP: MOTIVOS_MOVIMENTACAO em app/services/estoque.php).
-    // "Venda" (saída) pede o valor, que vai para o Financeiro.
+    // Saída "Venda" pede o valor da venda (obrigatório); entrada "Compra fornecedor" mostra o valor
+    // da compra (opcional, pode ser mudado). Os dois vão para o Financeiro.
     const campoMotivo = formMovimentacao.ds_motivo;
     const motivosPorTipo = JSON.parse(campoMotivo.dataset.motivos);
     const blocoMotivoOutro = document.getElementById('campo-motivo-outro');
-    const blocoValorVenda = document.getElementById('campo-valor-venda');
-    const campoValorVenda = formMovimentacao.vl_total;
+    const blocoValor = document.getElementById('campo-valor');
+    const campoValor = formMovimentacao.vl_total;
     const MOTIVO_VENDA = 'Venda';
+    const MOTIVO_COMPRA = 'Compra fornecedor';
 
     function montarMotivos() {
         const anterior = campoMotivo.value;
@@ -178,28 +180,44 @@ if (formMovimentacao) {
         atualizarCamposMotivo();
     }
 
-    function ehVenda() {
-        return tipoAtual() === 'saida' && campoMotivo.value === MOTIVO_VENDA;
+    /** 'venda', 'compra' ou null: qual valor a movimentação atual leva. */
+    function tipoDeValor() {
+        if (tipoAtual() === 'saida' && campoMotivo.value === MOTIVO_VENDA) return 'venda';
+        if (tipoAtual() === 'entrada' && campoMotivo.value === MOTIVO_COMPRA) return 'compra';
+        return null;
     }
 
     function atualizarCamposMotivo() {
+        const valor = tipoDeValor();
         blocoMotivoOutro.classList.toggle('d-none', campoMotivo.value !== 'outro');
-        blocoValorVenda.classList.toggle('d-none', !ehVenda());
+        blocoValor.classList.toggle('d-none', valor === null);
+
+        if (valor !== null) {
+            const venda = valor === 'venda';
+            blocoValor.querySelector('[data-rotulo-valor]').textContent = venda ? 'Valor da venda' : 'Valor da compra';
+            blocoValor.querySelector('[data-obrigatorio-valor]').classList.toggle('d-none', !venda);
+            blocoValor.querySelector('[data-ajuda-valor]').textContent = venda
+                ? 'Quantidade × preço de venda do produto. Mude se deu desconto. Entra no Financeiro.'
+                : 'Quantidade × preço de compra do produto. Mude se pagou um valor diferente. Entra nos gastos do Financeiro.';
+        }
+        valorEditadoAMao = false;
         atualizarValorVenda();
     }
 
-    /** Sugere quantidade × preço de venda (até a pessoa mudar o valor à mão, ex.: desconto). */
+    /** Sugere quantidade × preço (de venda ou de compra) até a pessoa mudar o valor à mão. */
     function atualizarValorVenda() {
-        if (valorEditadoAMao || !ehVenda()) return;
+        const valor = tipoDeValor();
+        if (valorEditadoAMao || valor === null) return;
 
         const quantidade = parseInt(formMovimentacao.qtd_movimentada.value, 10);
         const produto = produtoEscolhido || produtoPeloNomeDigitado();
-        campoValorVenda.value = produto && quantidade > 0 ? (quantidade * produto.preco).toFixed(2) : '';
+        const preco = produto ? (valor === 'venda' ? produto.preco : produto.custo) : null;
+        campoValor.value = preco !== null && quantidade > 0 ? (quantidade * preco).toFixed(2) : '';
     }
 
     campoMotivo.addEventListener('change', atualizarCamposMotivo);
     formMovimentacao.qtd_movimentada.addEventListener('input', atualizarValorVenda);
-    campoValorVenda.addEventListener('input', () => { valorEditadoAMao = campoValorVenda.value !== ''; });
+    campoValor.addEventListener('input', () => { valorEditadoAMao = campoValor.value !== ''; });
 
     // Trocar entrada/saída: troca a lista de motivos, refaz o aviso e confere se o escolhido ainda pode sair
     formMovimentacao.querySelectorAll('[name="fg_tipo"]').forEach((opcao) => {
@@ -238,7 +256,7 @@ if (formMovimentacao) {
                 fg_tipo: tipoAtual(),
                 qtd_movimentada: form.qtd_movimentada.value,
                 ds_motivo: outroMotivo ? form.ds_motivo_outro.value.trim() : campoMotivo.value,
-                ...(ehVenda() ? { vl_total: campoValorVenda.value } : {}),
+                ...(tipoDeValor() !== null ? { vl_total: campoValor.value } : {}),
             };
         },
         aoSalvar: () => {

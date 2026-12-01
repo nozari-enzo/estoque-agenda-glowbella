@@ -35,7 +35,8 @@ $vendas = array_filter(
     fn ($m) => $m['ds_motivo'] === MOTIVO_VENDA && $m['vl_total'] !== null
 );
 
-// Gastos: entradas com motivo "Compra fornecedor" × preço de compra do produto.
+// Gastos: entradas com motivo "Compra fornecedor". Usa o valor informado na entrada; se não
+// tiver (compras antigas ou campo vazio), estima por quantidade × preço de compra do produto.
 // Estoque inicial, devolução e ajuste não são dinheiro saindo, então não contam.
 $precoCompra = array_column(listar_produtos($pdo, ['fg_status' => 'todos']), 'vl_compra', 'cd_produto');
 $compras = array_filter(
@@ -88,7 +89,7 @@ foreach ($vendas as $venda) {
 }
 
 foreach ($compras as $compra) {
-    $valor = $compra['qtd_movimentada'] * ($precoCompra[$compra['cd_produto']] ?? 0);
+    $valor = $compra['vl_total'] ?? $compra['qtd_movimentada'] * ($precoCompra[$compra['cd_produto']] ?? 0);
     $totais['compras'] += $valor;
 
     $lancamentos[] = [
@@ -288,7 +289,7 @@ require __DIR__ . '/../../app/views/partials/header.php';
 <?php endif; ?>
 
 <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i>
-    * Gasto estimado: quantidade de cada entrada de estoque com motivo "Compra fornecedor" × o preço de compra cadastrado no produto.
+    * Gastos: o "Valor da compra" informado em cada entrada com motivo "Compra fornecedor". Quando ele não foi informado, é estimado por quantidade × o preço de compra cadastrado no produto.
     O valor de cada atendimento vem do campo "Valor do procedimento" da agenda, e o de cada venda de balcão, do "Valor da venda" informado na saída de estoque.
     Outras despesas e taxas não estão incluídas.</p>
 
